@@ -5,7 +5,7 @@
 <style>
 :root{--bg:#0b1020;--gl:rgba(14,20,38,.76);--bd:rgba(255,255,255,.13);--tx:#e8ecf8;--mu:#9aa6c4;--ac:#ffc857;--ok:#4ade80;--bad:#f87171;--bl:#60a5fa;color-scheme:dark}
 *{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--tx);font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#c{touch-action:none;position:fixed;inset:0;width:100%;height:100%;display:block}
 #gl{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 70% 40%,#fffbe8 0,rgba(255,248,220,.75) 35%,rgba(255,248,220,.25) 100%)}
 #cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;opacity:.8;pointer-events:none;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
 #hint{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--gl);border:1px solid var(--bd);padding:7px 14px;border-radius:99px;color:var(--tx);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
@@ -31,13 +31,25 @@ select{width:100%;font:inherit;color:var(--tx);background:#1b2340;border:1px sol
 .seg{display:flex;gap:5px}.seg button{flex:1;padding:5px 2px}
 canvas#ch{width:100%;height:auto;display:block;margin-top:6px}
 .lg span{margin-right:8px}.lg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:3px}
-#ov{position:fixed;inset:0;display:none;place-items:center;background:rgba(5,8,18,.72);backdrop-filter:blur(6px);padding:12px}
+#ov{z-index:10;position:fixed;inset:0;display:none;place-items:center;background:rgba(5,8,18,.72);backdrop-filter:blur(6px);padding:12px}
 #ov.on{display:grid}
 .card{background:#111830;border:1px solid var(--bd);border-radius:18px;padding:24px 28px;max-width:560px;width:100%;max-height:96%;overflow:auto}
 .card h1{font-size:30px;letter-spacing:.2em;color:var(--ac)}
 .card kbd{background:rgba(255,255,255,.12);border-radius:5px;padding:1px 6px;font-size:12px}
 table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:5px 4px;text-align:left;border-bottom:1px solid var(--bd)}
 @media(max-width:760px){.p{width:44vw}}
+#tc{position:fixed;inset:0;pointer-events:none;z-index:5}
+#tc button,#joy{pointer-events:auto;touch-action:manipulation}
+#joy{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid var(--bd);touch-action:none}
+#jk{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:rgba(255,200,87,.85)}
+#tb{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:8px;width:200px}
+#tb button{padding:14px 6px;font-size:15px;background:var(--gl)}
+#tb #tE{grid-column:1/3;background:var(--ac);color:#241a00;font-weight:700}#tb #tT{grid-column:1/3;font-size:13px}
+#tt{position:absolute;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top));display:flex;gap:8px}
+#tt button{background:var(--gl)}
+body.touch{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.touch .p{width:min(300px,86vw);top:60px;max-height:calc(100% - 74px)}
+body.touch #hint{bottom:auto;top:56px;font-size:12px}body.touch #cmp{display:none}
 </style></head><body>
 <canvas id="c"></canvas><div id="gl"></div><div id="cross"></div><div id="hint"></div><div id="cmp" style="position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--gl);border:1px solid var(--bd);padding:5px 12px;border-radius:99px;font-size:12px;white-space:nowrap"></div>
 <div class="p" id="mis"></div>
@@ -71,12 +83,16 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:5px 4px;te
  </details>
  <p class="mu sm" style="margin:10px 0 0">⚠ Valores são <b>estimativas educacionais</b> de um modelo simplificado; não substituem medições nem normas.</p>
 </div>
+<div id="tc" style="display:none"><div id="joy"><i id="jk"></i></div>
+<div id="tb"><button id="tE">Usar</button><button id="tP">+</button><button id="tM">−</button><button id="tT">Trocar lâmpada</button></div>
+<div id="tt"><button id="tm1">🎯 Missão</button><button id="tp1">📊 Painel</button></div></div>
 <div id="ov" class="on"><div class="card" id="card"></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const LOGO='data:image/png;base64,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';
+const TOUCH=matchMedia('(pointer:coarse)').matches;
 /* ====== ESTADO ====== */
 const S={hour:12,blinds:.5,refl:.5,l:{
  ceil:{n:'Luminária de teto',on:true,i:.6,w:36,k:260,r:.9},
@@ -330,7 +346,8 @@ overlay(true,`<h1>LUMEN</h1><h3>Simulador de Conforto Lumínico</h3>
 <p><kbd>WASD</kbd> andar · mouse: olhar · <kbd>E</kbd> usar o que está na mira (lâmpadas, persianas, painel da parede) · <kbd>T</kbd> trocar lâmpada</p>
 <p class="mu sm">⚠ Valores são estimativas educacionais.</p>
 <button class="pr" id="go">Começar missão 1</button> <button id="fr">Modo livre</button>`);
-$('#go').onclick=()=>{G.run=true;startMission(0);try{cv.requestPointerLock()}catch(e){}};
+if(TOUCH){const ps=$('#card').querySelectorAll('p');ps[1].innerHTML='<b>Use o aparelho na horizontal.</b> Joystick à esquerda: andar · arraste a tela: olhar · toque nas luminárias, na janela e no painel da parede para usar · botões <b>+ / −</b> ajustam e <b>Trocar lâmpada</b> muda o tipo'}
+$('#go').onclick=()=>{if(TOUCH)$('#mis').style.display='block';G.run=true;startMission(0);try{cv.requestPointerLock()}catch(e){}};
 $('#fr').onclick=()=>{G.run=true;overlay(false);apply();renderMis()};
 /* ====== CONTROLE ====== */
 let yaw=0,pitch=0;const keys={};
@@ -344,14 +361,35 @@ document.addEventListener('mousemove',e=>{if($('#ov').classList.contains('on'))r
  if(document.pointerLockElement===cv||(e.buttons&1&&e.target===cv)){yaw-=e.movementX*.0022;pitch=cl(pitch-e.movementY*.0022,-1.4,1.4)}});
 cv.addEventListener('wheel',e=>{adjust(e.deltaY<0?.1:-.1)},{passive:true});
 let tgt=null;const ray=new THREE.Raycaster();ray.far=4.2;
-function look(){ray.setFromCamera({x:0,y:0},cam);const h=ray.intersectObjects(targets,false)[0];tgt=h?h.object.userData.k:null}
+function look(){ray.setFromCamera({x:0,y:0},cam);const h=ray.intersectObjects(targets,false)[0];if(Math.hypot(jx,jy)>.2)lockT=null;tgt=lockT&&performance.now()<lockT.u?lockT.k:(h?h.object.userData.k:null)}
 const nx=(a,v)=>a[(a.indexOf(v)+1)%a.length],CYC={hora:()=>{S.hour=S.hour>=18?7:S.hour+1},data:()=>{S.day=nx(Object.keys(DAY),S.day)},cidade:()=>{S.city=nx(Object.keys(CITY),S.city)},janela:()=>{S.orient=nx(Object.keys(ORI),S.orient)},ceu:()=>{S.sky=nx(['claro','parcial','enc'],S.sky)}};
 function interact(){if(!tgt)return;if(CYC[tgt]){CYC[tgt]();apply();return}if(tgt=='blinds'){S.blinds=((Math.round(S.blinds*4)+1)%5)/4}else S.l[tgt].on=!S.l[tgt].on;apply()}
 function adjust(d){if(!tgt)return;if(CYC[tgt]){if(tgt=='hora')S.hour=cl(S.hour+d*5,7,18);else if(d>0)CYC[tgt]();apply();return}if(tgt=='blinds')S.blinds=cl(Math.round((S.blinds+d)*10)/10,0,1);else{const L=S.l[tgt];L.i=cl(Math.round((L.i+d)*20)/20,.05,1);L.on=true}apply()}
-function hint(){const t=$('#hint');if(!tgt){t.textContent='Aponte a mira para uma luminária, a janela ou o painel da parede e aperte E';return}
+function hint0(){const t=$('#hint');if(!tgt){t.textContent='Aponte a mira para uma luminária, a janela ou o painel da parede e aperte E';return}
  if(labs[tgt]){t.textContent=`${labs[tgt].a}: ${labs[tgt].b} · E: mudar${tgt=='hora'?' · roda: ±30 min':''}`;return}
  if(tgt=='blinds'){t.textContent=`Persianas ${Math.round(S.blinds*100)}% abertas · E: alternar · roda: ajustar`;return}
  const L=S.l[tgt];t.textContent=`${L.n} (${LT[L.t].n}): ${L.on?'ligada '+Math.round(L.i*100)+'%':'desligada'} · E: liga/desliga · roda: intensidade · T: trocar lâmpada`}
+let jx=0,jy=0,lockT=null,msgU=0;
+function hint(){if(performance.now()<msgU){$('#hint').textContent='Chegue mais perto (joystick) para usar este objeto';return}hint0();if(TOUCH){const t=$('#hint');t.textContent=t.textContent.replace('Aponte a mira para','Toque em').replace(' e aperte E','').replace(/E: /g,'toque: ').replace(/roda: /g,'+/−: ').replace('T: ','botão: ')}}
+if(TOUCH){document.body.classList.add('touch');$('#tc').style.display='block';$('#mis').style.display='none';$('#ctl').style.display='none';
+ const joy=$('#joy'),jk=$('#jk');let jid=null;
+ const jmove=e=>{const r=joy.getBoundingClientRect(),t=[...e.touches].find(t=>t.identifier==jid);if(!t)return;let x=(t.clientX-r.left-60)/50,y=(t.clientY-r.top-60)/50,m=Math.hypot(x,y);if(m>1){x/=m;y/=m}jx=x;jy=y;jk.style.transform=`translate(${x*40}px,${y*40}px)`};
+ joy.addEventListener('touchstart',e=>{e.preventDefault();jid=e.changedTouches[0].identifier;jmove(e)},{passive:false});
+ joy.addEventListener('touchmove',e=>{e.preventDefault();jmove(e)},{passive:false});
+ const jend=e=>{if([...e.changedTouches].some(t=>t.identifier==jid)){jid=null;jx=jy=0;jk.style.transform=''}};joy.addEventListener('touchend',jend);joy.addEventListener('touchcancel',jend);
+ let lt=null;
+ cv.addEventListener('touchstart',e=>{if(lt)return;const t=e.changedTouches[0];lt={id:t.identifier,x:t.clientX,y:t.clientY,x0:t.clientX,y0:t.clientY,t:performance.now()}},{passive:true});
+ cv.addEventListener('touchmove',e=>{if(!lt)return;e.preventDefault();const t=[...e.touches].find(t=>t.identifier==lt.id);if(!t)return;yaw-=(t.clientX-lt.x)*.005;pitch=cl(pitch-(t.clientY-lt.y)*.005,-1.4,1.4);lt.x=t.clientX;lt.y=t.clientY},{passive:false});
+ cv.addEventListener('touchend',e=>{if(!lt)return;const t=[...e.changedTouches].find(t=>t.identifier==lt.id);if(!t)return;if(Math.hypot(t.clientX-lt.x0,t.clientY-lt.y0)<12&&performance.now()-lt.t<400)tapAt(t.clientX,t.clientY);lt=null});
+ cv.addEventListener('touchcancel',()=>lt=null);
+ function tapAt(x,y){if($('#ov').classList.contains('on'))return;const nd={x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1};ray.setFromCamera(nd,cam);let h=ray.intersectObjects(targets,false)[0];
+  if(h){lockT={k:h.object.userData.k,u:performance.now()+6000};tgt=lockT.k;interact()}else{ray.far=60;h=ray.intersectObjects(targets,false)[0];ray.far=4.2;if(h)msgU=performance.now()+2000;lockT=null}}
+ const keep=()=>{if(lockT)lockT.u=performance.now()+6000};
+ $('#tE').onclick=()=>{keep();interact()};$('#tP').onclick=()=>{keep();adjust(.1)};$('#tM').onclick=()=>{keep();adjust(-.1)};
+ $('#tT').onclick=()=>{keep();if(tgt&&S.l[tgt]){S.l[tgt].t=nx(Object.keys(LT),S.l[tgt].t);apply()}};
+ $('#tm1').onclick=()=>{const m=$('#mis');m.style.display=m.style.display=='none'?'block':'none';$('#ctl').style.display='none'};
+ $('#tp1').onclick=()=>{const m=$('#ctl');m.style.display=m.style.display=='none'?'block':'none';$('#mis').style.display='none'};
+}
 const clock=new THREE.Clock();
 function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 const win=new THREE.Vector3(1.5,1.65,-3),dir=new THREE.Vector3(),tv=new THREE.Vector3();
@@ -360,7 +398,7 @@ let acc=0;
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);
  const live=!$('#ov').classList.contains('on');
  if(live){
-  const sp=(keys.ShiftLeft?4.2:2.5)*dt,f=(keys.KeyW?1:0)-(keys.KeyS?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0);
+  const sp=(keys.ShiftLeft?4.2:2.5)*dt,f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-jy,r=(keys.KeyD?1:0)-(keys.KeyA?1:0)+jx;
   yaw+=((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))*1.8*dt;pitch=cl(pitch+((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0))*1.4*dt,-1.4,1.4);
   const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*r)*sp,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*r)*sp,p=cam.position;
   let nx=cl(p.x+dx,-3.65,3.65),nz=cl(p.z+dz,-2.75,2.75);if(!hit(nx,p.z))p.x=nx;if(!hit(p.x,nz))p.z=nz;
